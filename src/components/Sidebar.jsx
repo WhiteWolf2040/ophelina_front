@@ -21,11 +21,13 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import SecurityIcon from '@mui/icons-material/Security';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
+import InsightsIcon from '@mui/icons-material/Insights';
 
-// Menús por defecto (orden correcto)
+// Menús por defecto: SOLO los del plan Free (nunca mostrar todo si algo falla)
 const DEFAULT_MENUS = [
   { path: '/home', icon: <HomeIcon />, text: 'Home' },
   { path: '/clientes', icon: <PeopleIcon />, text: 'Clientes' },
+<<<<<<< HEAD
   { path: '/pagos', icon: <PaymentsIcon />, text: 'Pagos' },
   { path: '/empenos', icon: <DiamondIcon />, text: 'Empeños' },
   { path: '/tienda', icon: <StorefrontIcon />, text: 'Tienda en línea' },
@@ -34,6 +36,9 @@ const DEFAULT_MENUS = [
   { path: '/roles', icon: <SecurityIcon />, text: 'Roles' },
   { path: '/permisos', icon: <VpnKeyIcon />, text: 'Permisos' },
   { path: '/configuracion', icon: <SettingsIcon />, text: 'Configuración' }
+=======
+  { path: '/empenos', icon: <DiamondIcon />, text: 'Empeños' }
+>>>>>>> origin/main
 ];
 
 // ✅ ORDEN CORRECTO DE LOS MÓDULOS
@@ -99,6 +104,15 @@ const Sidebar = () => {
     });
   };
 
+  const metabaseItem = { path: '/metabase', icon: <InsightsIcon />, text: 'Dashboard' };
+  const baseMenus = getMenus();
+
+  // "Dashboard" (Metabase) solo se muestra si el plan incluye Reportes (Premium).
+  // Se inserta justo después de "Reportes" y sin duplicarlo.
+  const indiceReportes = baseMenus.findIndex(m => m.path === '/reportes');
+  const yaTieneMetabase = baseMenus.some(m => m.path === '/metabase');
+
+   // Metabase desactivado temporalmente
   const menuItems = getMenus();
 
   console.log('📋 Menús a renderizar:', menuItems.map(m => m.text));

@@ -99,7 +99,11 @@ const Configuraciones = () => {
   // ===== SUCURSALES (datos reales del back: /sucursales) =====
   const [sucursales, setSucursales] = useState([]);
   const [modalSucursal, setModalSucursal] = useState(false);
+<<<<<<< HEAD
   const [sucursalForm, setSucursalForm] = useState(null);
+=======
+  const [sucursalForm, setSucursalForm] = useState(null); // con id_sucursal = editar, sin id = nueva
+>>>>>>> origin/main
   const [errorSucursal, setErrorSucursal] = useState("");
   const [guardandoSucursal, setGuardandoSucursal] = useState(false);
 
@@ -169,7 +173,11 @@ const Configuraciones = () => {
   const [errorGuardarCfg, setErrorGuardarCfg] = useState("");
 
   const [modalCategoria, setModalCategoria] = useState(false);
+<<<<<<< HEAD
   const [categoriaForm, setCategoriaForm] = useState(null);
+=======
+  const [categoriaForm, setCategoriaForm] = useState(null); // con id_categoria = editar, sin id = nueva
+>>>>>>> origin/main
   const [errorCategoria, setErrorCategoria] = useState("");
   const [guardandoCategoria, setGuardandoCategoria] = useState(false);
 
@@ -383,6 +391,10 @@ const Configuraciones = () => {
     refrescar: refrescarFacturacion,
   } = useFacturacion();
 
+<<<<<<< HEAD
+=======
+  // Al entrar al tab Plan: si ya está en caché, no hace ninguna petición
+>>>>>>> origin/main
   useEffect(() => {
     if (tabActiva !== "plan") return;
     if (!suscripcionContext) cargarSuscripcion();
@@ -418,6 +430,62 @@ const Configuraciones = () => {
     }
   };
 
+<<<<<<< HEAD
+=======
+  // ===== CANCELAR SUSCRIPCIÓN (conserva el acceso hasta la fecha de fin) =====
+  const [cancelaLocal, setCancelaLocal] = useState(null); // null = lo que diga el servidor
+  const [modalCancelar, setModalCancelar] = useState(false);
+  const [procesandoCancelar, setProcesandoCancelar] = useState(false);
+  const [mensajeCancelar, setMensajeCancelar] = useState("");
+  const [errorCancelar, setErrorCancelar] = useState("");
+
+  const cerrarModalPlanes = () => setModalPlanes(false);
+
+  // Abre el modal de cancelación (lo usan el botón de la pestaña Plan y el del modal "Elige tu plan")
+  const abrirCancelar = () => {
+    setErrorCancelar("");
+    setMensajeCancelar("");
+    setModalPlanes(false);
+    setModalCancelar(true);
+  };
+
+  const cerrarCancelar = () => {
+    setModalCancelar(false);
+    setMensajeCancelar("");
+    setErrorCancelar("");
+  };
+
+  const cancelarSuscripcion = async () => {
+    setProcesandoCancelar(true);
+    setErrorCancelar("");
+    try {
+      const { data } = await api.post("/stripe/cancelar-suscripcion");
+      setCancelaLocal(true);
+      setMensajeCancelar(data?.message || "Suscripción cancelada. Conservas el acceso hasta el fin de tu periodo.");
+      refrescarPlan();
+    } catch (error) {
+      setErrorCancelar(error.response?.data?.message || error.response?.data?.error || "No se pudo cancelar la suscripción. Intenta de nuevo.");
+    } finally {
+      setProcesandoCancelar(false);
+    }
+  };
+
+  const reanudarSuscripcion = async () => {
+    setProcesandoCancelar(true);
+    setErrorCancelar("");
+    try {
+      const { data } = await api.post("/stripe/reanudar-suscripcion");
+      setCancelaLocal(false);
+      setMensajeCancelar(data?.message || "Suscripción reanudada.");
+      refrescarPlan();
+    } catch (error) {
+      setErrorCancelar(error.response?.data?.message || error.response?.data?.error || "No se pudo reanudar la suscripción.");
+    } finally {
+      setProcesandoCancelar(false);
+    }
+  };
+
+>>>>>>> origin/main
   // Estados para paginación de usuarios
   const [paginaActual, setPaginaActual] = useState(1);
   const usuariosPorPagina = 6;
@@ -497,6 +565,10 @@ const Configuraciones = () => {
   // ============================================
   const formatearFecha = (fecha) => {
     if (!fecha) return "—";
+<<<<<<< HEAD
+=======
+    // fecha viene como "2026-10-21"; se separa para evitar desfase de zona horaria
+>>>>>>> origin/main
     const [anio, mes, dia] = fecha.split("-").map(Number);
     return new Date(anio, mes - 1, dia).toLocaleDateString("es-MX", {
       day: "numeric",
@@ -549,6 +621,16 @@ const Configuraciones = () => {
   const ultimaFactura = facturas.find((f) => f.estado === "paid") || facturas[0];
   const planesDisponibles = facturacion?.planes || [];
 
+<<<<<<< HEAD
+=======
+  // ¿La suscripción ya está programada para terminar al fin del periodo?
+  const cancelaAlVencer = cancelaLocal !== null
+    ? cancelaLocal
+    : Boolean(facturacion?.cancela_al_vencer ?? suscripcion?.cancela_al_vencer);
+  // Solo se puede cancelar si hay una suscripción de pago activa en Stripe
+  const puedeCancelar = !esGratis && Boolean(facturacion?.tiene_stripe) && suscripcion?.estado !== "vencida";
+
+>>>>>>> origin/main
   const textoMetodoPago = () => {
     if (errorFact) return "No se pudo cargar";
     if (!facturacionLista) return "Cargando...";
@@ -1189,6 +1271,7 @@ const Configuraciones = () => {
               <CreditCardIcon className="section-icon" />
               Plan y Suscripción
             </h3>
+<<<<<<< HEAD
 
             
           </div>
@@ -1217,6 +1300,21 @@ const Configuraciones = () => {
             <button className="btn-cancel" type="button">
               Historial de pagos
 
+=======
+            <button
+              className="btn-editar-small"
+              type="button"
+              onClick={refrescarPlan}
+              disabled={cargandoFact || cargandoSusc}
+              title="Actualizar datos del plan"
+            >
+              <RefreshIcon fontSize="small" />
+              {minutosDesdeCarga === null
+                ? "Actualizar"
+                : minutosDesdeCarga < 1
+                ? "Actualizado ahora"
+                : `Hace ${minutosDesdeCarga} min`}
+>>>>>>> origin/main
             </button>
           </div>
 
@@ -1235,7 +1333,17 @@ const Configuraciones = () => {
             </div>
           ) : (
             <>
+<<<<<<< HEAD
               {avisoEstado && (
+=======
+              {cancelaAlVencer && (
+                <div className="plan-aviso plan-aviso-por_vencer">
+                  Cancelaste tu suscripción. Conservas el acceso hasta el {formatearFecha(suscripcion.fecha_fin)} y no se te volverá a cobrar.
+                </div>
+              )}
+
+              {avisoEstado && !cancelaAlVencer && (
+>>>>>>> origin/main
                 <div className={`plan-aviso plan-aviso-${suscripcion.estado}`}>{avisoEstado}</div>
               )}
 
@@ -1702,6 +1810,7 @@ const Configuraciones = () => {
 
       {/* MODAL: CAMBIAR DE PLAN */}
       {modalPlanes && (
+<<<<<<< HEAD
         <div
           className="plan-modal-overlay"
           onClick={() => !procesandoPlan && setModalPlanes(false)}
@@ -1721,10 +1830,18 @@ const Configuraciones = () => {
                 onClick={() => setModalPlanes(false)}
                 disabled={!!procesandoPlan}
               >
+=======
+        <div className="plan-modal-overlay" onClick={() => !procesandoPlan && !procesandoCancelar && cerrarModalPlanes()}>
+          <div className="plan-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="plan-modal-header">
+              <h3><CreditCardIcon className="section-icon" /> Elige tu plan</h3>
+              <button className="btn-icono" type="button" onClick={cerrarModalPlanes} disabled={!!procesandoPlan || procesandoCancelar}>
+>>>>>>> origin/main
                 <CloseIcon fontSize="small" />
               </button>
             </div>
 
+<<<<<<< HEAD
             <div className="plan-modal-nota">
               <p>
                 Pagarás de forma segura en <strong>Stripe</strong>. El nuevo plan se cobra completo hoy e inicia un nuevo mes de servicio. Tu plan anterior se cancelará automáticamente sin reembolso por el tiempo restante.
@@ -1762,15 +1879,39 @@ const Configuraciones = () => {
 
                       <button
                         className={`btn-plan ${esActual ? "btn-plan-actual" : "btn-gold"}`}
+=======
+            <p className="plan-modal-nota">
+              Pagarás en Stripe. El nuevo plan se cobra completo hoy y tu plan anterior se cancela automáticamente.
+            </p>
+
+            {planesDisponibles.length === 0 ? (
+              <p className="plan-vacio">No hay planes disponibles por ahora.</p>
+            ) : (
+              <div className="planes-opciones">
+                {planesDisponibles.map((p) => {
+                  const esActual = p.id_plan === suscripcion?.plan_id && facturacion?.tiene_stripe && suscripcion?.estado !== "vencida";
+                  return (
+                    <div key={p.id_plan} className={`plan-opcion ${esActual ? "actual" : ""}`}>
+                      <strong>{p.nombre}</strong>
+                      <span className="plan-opcion-precio">
+                        ${Number(p.precio_mensual).toLocaleString("es-MX")} <small>/ mes</small>
+                      </span>
+                      <button
+                        className="btn-gold"
+>>>>>>> origin/main
                         type="button"
                         disabled={esActual || !!procesandoPlan}
                         onClick={() => elegirPlan(p.id_plan)}
                       >
+<<<<<<< HEAD
                         {esActual
                           ? "Plan actual"
                           : procesandoPlan === p.id_plan
                           ? "Redirigiendo..."
                           : "Elegir plan"}
+=======
+                        {esActual ? "Plan actual" : procesandoPlan === p.id_plan ? "Redirigiendo..." : "Elegir"}
+>>>>>>> origin/main
                       </button>
                     </div>
                   );
@@ -1778,7 +1919,93 @@ const Configuraciones = () => {
               </div>
             )}
 
+<<<<<<< HEAD
             {errorPlan && <div className="plan-error">{errorPlan}</div>}
+=======
+            {/* ===== CANCELAR / REANUDAR SUSCRIPCIÓN ===== */}
+            {puedeCancelar && (
+              <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #e5e7eb" }}>
+                {cancelaAlVencer ? (
+                  <>
+                    <p className="plan-modal-nota">
+                      Tu suscripción está cancelada: conservas el acceso hasta el {formatearFecha(suscripcion?.fecha_fin)} y no se te volverá a cobrar.
+                    </p>
+                    <button className="btn-cancel" type="button" onClick={reanudarSuscripcion} disabled={procesandoCancelar}>
+                      {procesandoCancelar ? "Procesando..." : "Reanudar suscripción"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="plan-modal-nota">
+                      ¿Ya no quieres seguir pagando? Puedes cancelar y conservar tu acceso hasta que termine el periodo ya pagado.
+                    </p>
+                    <button className="btn-cancel" type="button" onClick={abrirCancelar} disabled={!!procesandoPlan}>
+                      Cancelar suscripción
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {errorPlan && <p className="plan-error">{errorPlan}</p>}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: CANCELAR SUSCRIPCIÓN */}
+      {modalCancelar && (
+        <div className="plan-modal-overlay" onClick={() => !procesandoCancelar && cerrarCancelar()}>
+          <div className="plan-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="plan-modal-header">
+              <h3><CreditCardIcon className="section-icon" /> Cancelar suscripción</h3>
+              <button className="btn-icono" type="button" onClick={cerrarCancelar} disabled={procesandoCancelar}>
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+
+            {cancelaAlVencer ? (
+              <>
+                <p className="plan-modal-nota" style={{ color: "#2e7d32", fontWeight: 600 }}>
+                  {mensajeCancelar || "Tu suscripción está cancelada."}
+                </p>
+                <p className="plan-modal-nota">
+                  Seguirás usando tu plan {suscripcion?.plan_nombre || ""} hasta el <strong>{formatearFecha(suscripcion?.fecha_fin)}</strong>.
+                  Después de esa fecha no se te volverá a cobrar. Si cambias de opinión, puedes reanudarla antes de que termine.
+                </p>
+                <div className="form-buttons">
+                  <button className="btn-cancel" type="button" onClick={reanudarSuscripcion} disabled={procesandoCancelar}>
+                    {procesandoCancelar ? "Procesando..." : "Reanudar suscripción"}
+                  </button>
+                  <button className="btn-gold" type="button" onClick={cerrarCancelar} disabled={procesandoCancelar}>
+                    Entendido
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="plan-modal-nota">
+                  Si cancelas, <strong>no perderás el acceso</strong>: seguirás usando tu plan {suscripcion?.plan_nombre || ""} hasta
+                  el <strong>{formatearFecha(suscripcion?.fecha_fin)}</strong>, que es lo que ya pagaste. Después de esa fecha ya no se te cobrará.
+                </p>
+                <div className="form-buttons">
+                  <button
+                    className="btn-cancel"
+                    type="button"
+                    style={{ color: "#d32f2f", borderColor: "#d32f2f" }}
+                    onClick={cancelarSuscripcion}
+                    disabled={procesandoCancelar}
+                  >
+                    {procesandoCancelar ? "Cancelando..." : "Sí, cancelar suscripción"}
+                  </button>
+                  <button className="btn-gold" type="button" onClick={cerrarCancelar} disabled={procesandoCancelar}>
+                    No, mantenerla
+                  </button>
+                </div>
+              </>
+            )}
+
+            {errorCancelar && <p className="plan-error">{errorCancelar}</p>}
+>>>>>>> origin/main
           </div>
         </div>
       )}

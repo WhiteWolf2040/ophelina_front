@@ -313,7 +313,10 @@ const ClientesLista = () => {
       <div className="content2 owner-header"> 
         <div className="header-container">
           
+<<<<<<< HEAD
           
+=======
+>>>>>>> origin/main
           {/* BOTÓN NUEVO - SOLO CON PERMISO */}
           {puedeCrearClientes && (
             <button className="btn-nuevo" onClick={() => navigate("nuevo")}>

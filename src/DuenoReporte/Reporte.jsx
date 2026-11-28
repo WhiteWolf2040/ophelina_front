@@ -259,8 +259,19 @@ const Reportes = () => {
         {/* HEADER */}
         <div className="">
           <h1>
+<<<<<<< HEAD
             
             <div style={{ display: "flex", gap: 8 }}>
+=======
+            <AssessmentIcon className="title-icon" />
+            Reportes
+            <p className="header-sub">
+              {filtros.inicio} → {filtros.fin}
+            </p>
+          </h1>
+
+          <div style={{ display: "flex", gap: 8 }}>
+>>>>>>> origin/main
             <button className="btn-exportar" onClick={refetch} title="Actualizar datos">
               <RefreshIcon /> Actualizar
             </button>

@@ -199,7 +199,11 @@ const Topbar = () => {
               {minutosDesde === null
                 ? ' Cargando...'
                 : minutosDesde < 1
+<<<<<<< HEAD
                 ? ' Datos actualizados: ahora mismo'
+=======
+                ? ' Dashboard actualizado ahora mismo'
+>>>>>>> origin/main
                 : ` Actualizado hace ${minutosDesde} min`}
             </span>
           </span>

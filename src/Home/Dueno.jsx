@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 // src/Home/Dueno.jsx - VERSIÓN FINAL CON CORRECCIONES
+=======
+// src/Home/Dueno.jsx - Dashboard con datos reales (BD) + secciones Premium
+>>>>>>> origin/main
 import React, { useState, useEffect } from "react";
 import Chart from "react-apexcharts";
 import "./dueno.css";
@@ -27,7 +31,11 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import AreaChartIcon from '@mui/icons-material/AreaChart';
+<<<<<<< HEAD
 
+=======
+import RefreshIcon from '@mui/icons-material/Refresh';
+>>>>>>> origin/main
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import FlagIcon from '@mui/icons-material/Flag';
@@ -37,6 +45,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import CategoryIcon from '@mui/icons-material/Category';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import ErrorIcon from '@mui/icons-material/Error';
+<<<<<<< HEAD
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 
 // ============================================
@@ -199,10 +208,22 @@ const CLAVE_A_PLAN_ID = {
 };
 
 const PLAN_PREMIUM = 3;
+=======
+
+const PLAN_PREMIUM = 3;
+
+// Interruptor: pon true para volver a mostrar la sección "Clientes en Riesgo" (Premium)
+const MOSTRAR_CLIENTES_RIESGO = false;
+>>>>>>> origin/main
 
 const Dueno = () => {
   // ============================================================
   // TODOS LOS HOOKS VAN AQUÍ ARRIBA, ANTES DE CUALQUIER return.
+<<<<<<< HEAD
+=======
+  // (El error "Rendered fewer hooks than expected" venía de un
+  //  useState declarado después de los return de loading/error.)
+>>>>>>> origin/main
   // ============================================================
   const { data, cargando, error, cargar, refrescar, edadCache } = useDashboard();
   const { hasPermission, hasAnyPermission } = usePermissions();
@@ -228,10 +249,13 @@ const Dueno = () => {
   const [paymentPlanName, setPaymentPlanName] = useState('');
   const [paymentPlanId, setPaymentPlanId] = useState(null);
 
+<<<<<<< HEAD
   // Suscripción + modal
   const [showSuscripcionModal, setShowSuscripcionModal] = useState(false);
   const [estadoSuscripcion, setEstadoSuscripcion] = useState(null);
 
+=======
+>>>>>>> origin/main
   // Modales y listados
   const [showActivos, setShowActivos] = useState(false);
   const [showVencidos, setShowVencidos] = useState(false);
@@ -277,12 +301,307 @@ const Dueno = () => {
     } finally {
       setTimeout(() => setRefrescandoManual(false), 600);
     }
+<<<<<<< HEAD
+=======
+  };
+
+  const verificarSuscripcion = async () => {
+    const empresaId = localStorage.getItem('empresa_id');
+    if (!empresaId) return;
+    try {
+      const response = await stripeService.checkSubscription(empresaId);
+      if (response.fecha_fin_plan === null && response.plan_activo === 1) return;
+      if (response.activo) return;
+      alert('Tu suscripción ha vencido. Por favor, renueva.');
+      window.location.href = '/planes';
+    } catch (err) {
+      console.error('Error al verificar suscripción:', err);
+    }
+  };
+
+  const cargarRolUsuario = async () => {
+    try {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        setUserRole(user.rol || 'Empleado');
+        setDatosPerfil({
+          nombre: user.nombre || "Usuario",
+          email: user.correo || "",
+          telefono: user.telefono || "Sin teléfono",
+          rol: user.rol || "Usuario",
+          fechaRegistro: user.fecha_registro ? new Date(user.fecha_registro).toLocaleDateString('es-MX') : "Fecha no disponible",
+          sucursal: user.sucursal || "Casa Matriz - Mérida",
+          fotoPerfil: user.foto_perfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.nombre || 'Usuario')}&size=128&background=1e3a8a&color=fff&bold=true`
+        });
+      }
+      const response = await api.get('/user');
+      if (response.data.success) {
+        const user = response.data.data.usuario;
+        localStorage.setItem('user', JSON.stringify(user));
+        setUserRole(user.rol || 'Empleado');
+        setPlanId(Number(user.plan_id) || 1);
+      }
+    } catch (err) {
+      console.error('Error cargando rol:', err);
+    }
+  };
+
+  const cargarPreciosQuilates = async () => {
+    try {
+      const response = await api.get('/precio-oro/quilates');
+      if (response.data.success) setPreciosQuilates(response.data.data);
+    } catch (err) {
+      console.error('Error al cargar precios por quilate:', err);
+    }
+  };
+
+  const cargarActivos = async () => {
+    if (!hasPermission('ver_empenos')) return;
+    try {
+      const response = await api.get('/home/activos');
+      if (response.data.success) {
+        setEmpenosActivos(response.data.data);
+        setShowActivos(true);
+      }
+    } catch (err) {
+      console.error('Error:', err);
+    }
+  };
+
+  const cargarVencidos = async () => {
+    if (!hasPermission('ver_empenos')) return;
+    try {
+      const response = await api.get('/home/vencidos');
+      if (response.data.success) {
+        setEmpenosVencidos(response.data.data);
+        setShowVencidos(true);
+      }
+    } catch (err) {
+      console.error('Error:', err);
+    }
+  };
+
+  const cargarProximos = async () => {
+    if (!hasPermission('ver_empenos')) return;
+    try {
+      const response = await api.get('/home/proximos');
+      if (response.data.success) {
+        setProximosVencer(response.data.data);
+        setShowProximos(true);
+      }
+    } catch (err) {
+      console.error('Error:', err);
+    }
+  };
+
+  const cargarIngresos = async () => {
+    if (!hasPermission('ver_pagos')) return;
+    try {
+      const response = await api.get('/home/ingresos');
+      if (response.data.success) {
+        setIngresosRecientes(response.data.data);
+        setShowIngresos(true);
+      }
+    } catch (err) {
+      console.error('Error:', err);
+    }
+  };
+
+  const limpiarPendientesPago = () => {
+    localStorage.removeItem('pending_plan_id');
+    localStorage.removeItem('pending_plan_name');
+    localStorage.removeItem('pending_plan_price');
+  };
+
+  const handlePaymentSuccess = () => {
+    verificarSuscripcion();
+    cargarRolUsuario();   // trae el plan nuevo
+    refrescar();          // trae (o quita) los datos Premium
+    setTimeout(() => {
+      setShowPaymentModal(false);
+      limpiarPendientesPago();
+    }, 2000);
+  };
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false);
+    limpiarPendientesPago();
+  };
+
+  // ============================================================
+  // EFECTOS
+  // ============================================================
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  useEffect(() => {
+    cargarRolUsuario();
+    cargarPreciosQuilates();
+    verificarSuscripcion();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Si el plan es Premium pero el dashboard en caché aún no trae los datos Premium, se refresca
+  useEffect(() => {
+    if (esPremium && data && !data.premium) refrescar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planId]);
+
+  useEffect(() => {
+    const sessionId = searchParams.get('session_id');
+    const paymentStatus = searchParams.get('payment');
+    if (sessionId && paymentStatus === 'success') {
+      setPaymentSessionId(sessionId);
+      setPaymentPlanName(localStorage.getItem('pending_plan_name') || 'Premium');
+      setPaymentPlanId(localStorage.getItem('pending_plan_id'));
+      setShowPaymentModal(true);
+      window.history.replaceState({}, document.title, '/home');
+    }
+  }, [searchParams]);
+
+  // ============================================================
+  // LOADING / ERROR (ya después de todos los hooks)
+  // ============================================================
+  if (cargando && !data) {
+    return (
+      <div className="dashboard">
+        <div className="content">
+          <div className="loading-container">
+            <span className="spinner"></span>
+            <span>Cargando...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !data) {
+    return (
+      <div className="dashboard">
+        <div className="content">
+          <div className="error-container">
+            <WarningIcon className="error-icon" />
+            <h3>Error de conexión</h3>
+            <p>{error}</p>
+            <button onClick={() => cargar(true)} className="btn-reintentar">Reintentar</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================
+  // DATOS (todos vienen del backend)
+  // ============================================================
+  const dashboardData = data?.dashboard || {
+    resumen: {}, top_clientes: [], top_articulos: [],
+    actividad_reciente: [], capital_retorno: []
+  };
+  const resumen = dashboardData.resumen || {};
+  const morosidad = data?.morosidad || [];
+  const distribucion = data?.distribucion || [];
+  const amortizacionesPendientes = data?.amortizaciones || [];
+  const cohortes = data?.cohortes || [];
+  const analisisCategorias = data?.analisis_categorias || [];
+  const actividad = dashboardData.actividad_reciente || [];
+
+  // Solo Premium
+  const premium = data?.premium || {};
+  const meta = premium.meta || null;
+  const proyeccion = premium.proyeccion || {
+    por_cobrar_30d: 0, cuotas_vencen_30d: 0, en_riesgo: 0, ya_atrasado: 0
+  };
+  const clientesEnRiesgo = premium.clientes_riesgo || [];
+
+  const healthScore = calcularHealthScore(data);
+
+  // Ingresos del mes vs mes anterior
+  const ingresosMes = Number(resumen.ingresos_mes_actual ?? 0);
+  const ingresosMesAnterior = Number(resumen.ingresos_mes_anterior ?? 0);
+  const deltaIngresos = ingresosMesAnterior > 0
+    ? ((ingresosMes - ingresosMesAnterior) / ingresosMesAnterior) * 100
+    : null;
+
+  // Meta
+  const metaObjetivo = Number(meta?.objetivo ?? 0);
+  const metaActual = Number(meta?.actual ?? 0);
+  const metaProyeccion = Number(meta?.proyeccion ?? 0);
+  const metaPct = metaObjetivo > 0 ? Math.min(100, (metaActual / metaObjetivo) * 100) : 0;
+
+  // ============================================================
+  // GRÁFICAS
+  // ============================================================
+  const capitalRetorno = dashboardData.capital_retorno || [];
+  const capitalAcumulado = capitalRetorno.map(i => Number(i.capital));
+  const retornoAcumulado = capitalRetorno.map(i => Number(i.retorno));
+  const gananciaAcumulada = capitalRetorno.map(i => Number(i.ganancia));
+  const retornoMensual = capitalRetorno.map(i => Number(i.retorno_mes));
+  const meses = capitalRetorno.map(i => i.mes);
+
+  const chartHeight = windowWidth < 480 ? 250 : windowWidth < 768 ? 300 : 380;
+  const smallChartHeight = windowWidth < 480 ? 200 : windowWidth < 768 ? 250 : 300;
+
+  const areaChartOptions = {
+    chart: {
+      type: 'area', stacked: true,
+      toolbar: {
+        show: true,
+        tools: {
+          download: true, selection: false, zoom: false,
+          zoomin: false, zoomout: false, pan: false, reset: false
+        }
+      },
+      zoom: { enabled: false }
+    },
+    dataLabels: { enabled: false },
+    stroke: { curve: 'smooth', width: 2 },
+    fill: {
+      type: 'gradient',
+      gradient: { shadeIntensity: 1, opacityFrom: 0.7, opacityTo: 0.3, stops: [0, 90, 100] }
+    },
+    xaxis: {
+      categories: meses,
+      title: { text: 'Mes', style: { fontSize: '11px', fontWeight: 500 } },
+      labels: { rotate: -45, style: { fontSize: '10px' }, hideOverlappingLabels: true },
+      tickAmount: 5
+    },
+    yaxis: {
+      title: { text: '$ (pesos acumulados)', style: { fontSize: '11px', fontWeight: 500 } },
+      labels: { formatter: (val) => `$${(val / 1000).toFixed(0)}k`, style: { fontSize: '10px' } }
+    },
+    colors: ["#1e3a8a", "#10b981", "#f59e0b"],
+    tooltip: {
+      y: {
+        formatter: (val) => new Intl.NumberFormat('es-MX', {
+          style: 'currency', currency: 'MXN', minimumFractionDigits: 0
+        }).format(val)
+      },
+      shared: true, intersect: false
+    },
+    legend: {
+      position: 'top', horizontalAlign: 'center', offsetY: 0,
+      fontSize: '11px', itemMargin: { horizontal: 8, vertical: 4 }
+    },
+    grid: { borderColor: '#e5e7eb', strokeDashArray: 5, padding: { left: 5, right: 5 } }
+>>>>>>> origin/main
   };
 
   const verificarSuscripcion = async () => {
     const empresaId = localStorage.getItem('empresa_id');
     if (!empresaId) return;
 
+<<<<<<< HEAD
     try {
       const response = await stripeService.checkSubscription(empresaId);
 
@@ -330,12 +649,51 @@ const Dueno = () => {
         return;
       } catch (e) {
         console.error('Error al abrir portal:', e);
+=======
+  const trendChartOptions = {
+    chart: { type: "line", toolbar: { show: false } },
+    xaxis: { categories: meses, title: { text: 'Mes' } },
+    yaxis: {
+      title: { text: '$ (pesos)' },
+      labels: { formatter: (val) => `$${(val / 1000).toFixed(0)}k` }
+    },
+    colors: ["#10b981"],
+    stroke: { width: 3, curve: 'smooth' },
+    tooltip: { y: { formatter: (val) => `$${Number(val).toLocaleString('es-MX')}` } }
+  };
+
+  // Ingreso de cada mes (no acumulado)
+  const trendChartSeries = [{ name: "Ingresos del mes", data: retornoMensual }];
+
+  const distribucionSeries = distribucion.map(item => Number(item.total));
+  const distribucionLabels = distribucion.map(item => item.categoria || 'Sin categoría');
+
+  const categoriaDistribucionOptions = {
+    chart: { type: "donut" },
+    labels: distribucionLabels,
+    colors: ["#1e3a8a", "#3b82f6", "#10b981", "#f59e0b", "#6b7280", "#6366f1"],
+    legend: { position: "bottom" },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: "65%",
+          labels: {
+            show: true,
+            total: {
+              show: true,
+              label: "Total",
+              formatter: (w) => w.globals.seriesTotals.reduce((a, b) => a + b, 0) + " empeños"
+            }
+          }
+        }
+>>>>>>> origin/main
       }
     }
     // Si no hay suscripción en Stripe → ir a configuración
     window.location.href = '/configuracion';
   };
 
+<<<<<<< HEAD
   const cerrarSuscripcionModal = () => {
     setShowSuscripcionModal(false);
   };
@@ -714,6 +1072,79 @@ const Dueno = () => {
     cliente: { Icon: PersonAddIcon, clase: 'primary' },
   };
 
+=======
+  const cohortesChartOptions = {
+    chart: { type: "bar", toolbar: { show: false } },
+    plotOptions: {
+      bar: { horizontal: true, distributed: true, borderRadius: 6, barHeight: '70%' }
+    },
+    colors: cohortes.map(c => c.color),
+    dataLabels: {
+      enabled: true,
+      formatter: (val) => `${val} empeños`,
+      style: { fontSize: '12px', fontWeight: 600, colors: ['#fff'] }
+    },
+    xaxis: {
+      categories: cohortes.map(c => c.rango),
+      labels: { style: { fontSize: '12px' } }
+    },
+    legend: { show: false },
+    tooltip: {
+      y: {
+        formatter: (val, opts) => {
+          const item = cohortes[opts.dataPointIndex];
+          return `${val} empeños · $${Number(item?.monto || 0).toLocaleString('es-MX')}`;
+        }
+      }
+    },
+    grid: { borderColor: '#e5e7eb', strokeDashArray: 5 }
+  };
+
+  const cohortesChartSeries = [{ name: "Empeños", data: cohortes.map(c => Number(c.cantidad)) }];
+  const totalCohortes = cohortes.reduce((s, c) => s + Number(c.cantidad || 0), 0);
+
+  // ============================================================
+  // AUXILIARES
+  // ============================================================
+  const formatearMoneda = (monto) =>
+    new Intl.NumberFormat('es-MX', {
+      style: 'currency', currency: 'MXN', minimumFractionDigits: 2
+    }).format(monto || 0);
+
+  const formatearPorcentaje = (valor) =>
+    new Intl.NumberFormat('es-MX', {
+      style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2
+    }).format((valor || 0) / 100);
+
+  const formatFecha = (fecha) => {
+    if (!fecha || fecha === '' || fecha === 'Invalid Date') return 'Sin pagos';
+    try {
+      if (typeof fecha === 'string' && fecha.includes('/')) return fecha;
+      const date = new Date(fecha);
+      if (isNaN(date.getTime())) return 'Sin pagos';
+      return date.toLocaleDateString('es-MX');
+    } catch (e) {
+      return 'Sin pagos';
+    }
+  };
+
+  const puedeVerEvolucionAcumulada = () =>
+    hasPermission('ver_dashboard') && hasAnyPermission(['ver_reportes', 'ver_dashboard']);
+  const puedeVerGraficasBasicas = () => hasAnyPermission(['ver_reportes', 'ver_dashboard']);
+  const puedeVerMorosidad = () => hasAnyPermission(['ver_reportes', 'ver_empenos']);
+  const puedeVerTopClientes = () => hasPermission('ver_clientes');
+  const puedeVerArticulosMasEmpenados = () => hasAnyPermission(['ver_tienda', 'ver_empenos']);
+
+  const totalAlertas = (resumen.proximos_vencer || 0) + (resumen.empenos_vencidos || 0);
+
+  const iconosActividad = {
+    pago: { Icon: CheckCircleIcon, clase: 'success' },
+    empeno: { Icon: CelebrationIcon, clase: 'info' },
+    vencido: { Icon: WarningIcon, clase: 'warning' },
+    cliente: { Icon: PersonAddIcon, clase: 'primary' },
+  };
+
+>>>>>>> origin/main
   // ============================================================
   // RENDER
   // ============================================================
@@ -728,6 +1159,7 @@ const Dueno = () => {
               Hola, {datosPerfil.nombre.split(' ')[0] || 'Usuario'}
               <p className="header-sub">Conoce el estado de tu casa de empeño</p>
             </h1>
+<<<<<<< HEAD
           </div>
         </div>
 
@@ -756,6 +1188,38 @@ const Dueno = () => {
                   </div>
                 </div>
 
+=======
+
+           
+          </div>
+        </div>
+
+        {/* SALUD DEL NEGOCIO + META DEL MES (solo Premium) */}
+        {esPremium && (
+          <div className="hero-grid">
+            <div className="hero-card health-score-card">
+              <div className="hero-card-header">
+                <ShieldIcon />
+                <span>Salud del Negocio</span>
+              </div>
+              <div className="health-score-contenta">
+                <div className="health-score-circle">
+                  <svg viewBox="0 0 100 100" className="health-score-svg">
+                    <circle cx="50" cy="50" r="42" className="health-score-track" />
+                    <circle
+                      cx="50" cy="50" r="42"
+                      className="health-score-fill"
+                      strokeDasharray={`${(healthScore.total / 100) * 264} 264`}
+                      stroke={healthScore.color}
+                    />
+                  </svg>
+                  <div className="health-score-number">
+                    <strong style={{ color: healthScore.color }}>{healthScore.total}</strong>
+                    <small>/ 100</small>
+                  </div>
+                </div>
+
+>>>>>>> origin/main
                 <div className="health-score-info">
                   <span className="health-score-label" style={{ color: healthScore.color }}>
                     {healthScore.nivel}
@@ -980,7 +1444,15 @@ const Dueno = () => {
 
         {/* ANTIGÜEDAD DE LA CARTERA */}
         <div className="nueva-seccion">
+<<<<<<< HEAD
           <h2><TimelineIcon /> Antigüedad de la Cartera<span className="seccion-badge">Riesgo por tiempo</span></h2>
+=======
+          <h2>
+            <TimelineIcon />
+            Antigüedad de la Cartera
+            <span className="seccion-badge">Riesgo por tiempo</span>
+          </h2>
+>>>>>>> origin/main
           <p className="chart-subtitle">
             Empeños vigentes y vencidos según hace cuánto tiempo se otorgaron. Los de mayor antigüedad son los más riesgosos.
           </p>
@@ -993,8 +1465,13 @@ const Dueno = () => {
           )}
         </div>
 
+<<<<<<< HEAD
         {/* CLIENTES EN RIESGO (solo Premium) */}
         {esPremium && (
+=======
+        {/* CLIENTES EN RIESGO (solo Premium) - DESHABILITADO con MOSTRAR_CLIENTES_RIESGO */}
+        {MOSTRAR_CLIENTES_RIESGO && esPremium && (
+>>>>>>> origin/main
           <div className="nueva-seccion">
             <h2>
               <NotificationsActiveIcon />
@@ -1033,7 +1510,14 @@ const Dueno = () => {
             <div className="tabla-container">
               <table className="tabla-moderna">
                 <thead>
+<<<<<<< HEAD
                   <tr><th>Cliente</th><th>Empeños</th><th>Monto Prestado</th><th>Ganancia Generada</th><th>% Ganancia</th><th>Último Empeño</th></tr>
+=======
+                  <tr>
+                    <th>Cliente</th><th>Empeños</th><th>Monto Prestado</th>
+                    <th>Ganancia Generada</th><th>% Ganancia</th><th>Último Empeño</th>
+                  </tr>
+>>>>>>> origin/main
                 </thead>
                 <tbody>
                   {dashboardData.top_clientes?.map(cliente => (
@@ -1062,7 +1546,14 @@ const Dueno = () => {
             <div className="tabla-container">
               <table className="tabla-moderna">
                 <thead>
+<<<<<<< HEAD
                   <tr><th>Cliente</th><th>Total Prestado</th><th>Deuda Vencida</th><th>Pérdida Proyectada</th><th>% Pérdida</th><th>Días en Mora</th><th>Último Pago</th></tr>
+=======
+                  <tr>
+                    <th>Cliente</th><th>Total Prestado</th><th>Deuda Vencida</th>
+                    <th>Pérdida Proyectada</th><th>% Pérdida</th><th>Días en Mora</th><th>Último Pago</th>
+                  </tr>
+>>>>>>> origin/main
                 </thead>
                 <tbody>
                   {morosidad.map((item, index) => {
@@ -1133,11 +1624,29 @@ const Dueno = () => {
 
         {/* ANÁLISIS POR CATEGORÍA */}
         <div className="nueva-seccion">
+<<<<<<< HEAD
           <h2><CategoryIcon /> Análisis por Categoría<span className="seccion-badge">Rentabilidad y riesgo</span></h2>
           <div className="tabla-container">
             <table className="tabla-moderna">
               <thead>
                 <tr><th>Categoría</th><th>Cantidad</th><th>Ganancia Promedio</th><th>Tasa de Mora</th><th>Rentabilidad</th></tr>
+=======
+          <h2>
+            <CategoryIcon />
+            Análisis por Categoría
+            <span className="seccion-badge">Rentabilidad y riesgo</span>
+          </h2>
+          <div className="tabla-container">
+            <table className="tabla-moderna">
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th>Cantidad</th>
+                  <th>Ganancia Promedio</th>
+                  <th>Tasa de Mora</th>
+                  <th>Rentabilidad</th>
+                </tr>
+>>>>>>> origin/main
               </thead>
               <tbody>
                 {analisisCategorias.length === 0 ? (
@@ -1223,6 +1732,7 @@ const Dueno = () => {
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* MODAL DE SUSCRIPCIÓN / PLANES */}
       {showSuscripcionModal && estadoSuscripcion && (
         <div className="modal-suscripcion-overlay" onClick={cerrarSuscripcionModal}>
@@ -1289,13 +1799,66 @@ const Dueno = () => {
         </div>
       )}
 
+=======
+      {/* MODAL DE PERFIL */}
+      {showPerfil && (
+        <div className="modal-overlay" onClick={() => setShowPerfil(false)}>
+          <div className="modal-detalle modal-perfil" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-cerrar" onClick={() => setShowPerfil(false)}><CloseIcon /></button>
+            <div className="modal-header perfil-header">
+              <h2>Mi Perfil</h2>
+              <span className="cliente-id">Información personal</span>
+            </div>
+            <div className="modal-body">
+              <div className="perfil-container">
+                <div className="perfil-avatar">
+                  <img src={datosPerfil.fotoPerfil} alt={datosPerfil.nombre} />
+                </div>
+                <div className="perfil-info-grid">
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Nombre completo</span>
+                    <span className="perfil-valor">{datosPerfil.nombre}</span>
+                  </div>
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Email</span>
+                    <span className="perfil-valor">{datosPerfil.email}</span>
+                  </div>
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Teléfono</span>
+                    <span className="perfil-valor">{datosPerfil.telefono}</span>
+                  </div>
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Rol</span>
+                    <span className="perfil-valor">{datosPerfil.rol}</span>
+                  </div>
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Sucursal</span>
+                    <span className="perfil-valor">{datosPerfil.sucursal}</span>
+                  </div>
+                  <div className="perfil-info-item">
+                    <span className="perfil-label">Miembro desde</span>
+                    <span className="perfil-valor">{datosPerfil.fechaRegistro}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+>>>>>>> origin/main
       {/* MODAL DE ALERTAS */}
       {showAlertas && (
         <div className="modal-overlay" onClick={() => setShowAlertas(false)}>
           <div className="modal-detalle modal-alertas" onClick={(e) => e.stopPropagation()}>
             <button className="modal-cerrar" onClick={() => setShowAlertas(false)}><CloseIcon /></button>
             <div className="modal-header">
+<<<<<<< HEAD
               <h2><NotificationsIcon />Notificaciones</h2>
+=======
+              <h2><NotificationsIcon /> Alertas y Notificaciones</h2>
+              <span className="cliente-id">Actualizadas hoy</span>
+>>>>>>> origin/main
             </div>
             <div className="modal-body">
               <div className="alertas-modal-lista">
@@ -1316,6 +1879,12 @@ const Dueno = () => {
                 </div>
               </div>
             </div>
+<<<<<<< HEAD
+=======
+            <div className="modal-acciones">
+              <button className="btn-cancelar" onClick={() => setShowAlertas(false)}>Cerrar</button>
+            </div>
+>>>>>>> origin/main
           </div>
         </div>
       )}
