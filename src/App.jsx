@@ -1,4 +1,7 @@
 // App.jsx - VERSIÓN CORREGIDA (rutas de clientes sin Sidebar de admin)
+import { Navigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+
 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { UserProvider } from "./contexts/UserContext";
@@ -54,7 +57,7 @@ import TopBar from "./components/Topbar";
 import MetabaseDashboard from "./modules/metabase/MetabaseDashboard";
 // ...
 
-
+const isNativeApp = Capacitor.isNativePlatform(); // true en Android/iOS, false en el navegador
 //  AppLayout: SOLO para rutas de administrador/empleados (incluye Sidebar)
 const AppLayout = ({ children }) => {
   return (
@@ -66,7 +69,17 @@ const AppLayout = ({ children }) => {
       </div>
     </div>
   );
+
 };
+
+const NativeHome = () => {
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  if (token && user?.rol === "Cliente") return <Navigate to="/homecliente" replace />;
+  return <Navigate to="/login" replace />;
+};
+
 
 function App() {
   return (
@@ -75,7 +88,8 @@ function App() {
       <Router>
         <Routes>
           {/* RUTAS PÚBLICAS (SIN SIDEBAR) */}
-          <Route path="/" element={<LandingPage />} />
+          {/* RUTAS PÚBLICAS */}
+       <Route path="/" element={isNativeApp ? <NativeHome /> : <LandingPage />} />
           <Route path="/login" element={<OpheliaLogin />} />
           <Route path="/register" element={<OpheliaRegister />} />
 

@@ -5,6 +5,7 @@ import logo from "../assets/ophelina_logo-sinFondo.png";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { login } from "../config/auth";
 import { useUser } from "../contexts/UserContext";
+import { Capacitor } from "@capacitor/core";
 
 export default function OpheliaLogin() {
   const navigate = useNavigate();
@@ -51,6 +52,8 @@ export default function OpheliaLogin() {
       return;
     }
 
+   
+
     try {
       const result = await login(formData.email, formData.password);
       
@@ -61,6 +64,12 @@ export default function OpheliaLogin() {
         
         console.log('👤 Datos del usuario:', userData);
         console.log('🎭 Rol del usuario:', userData.rol);
+
+          if (Capacitor.isNativePlatform() && userData.rol !== "Cliente") {
+    setError("Esta aplicación es solo para clientes. Usa el sistema web.");
+    setLoading(false);
+    return;
+  }
         
         // Guardar token
         if (result.data?.token) {
